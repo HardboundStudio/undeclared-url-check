@@ -31,7 +31,7 @@ Add the host with its reason, or remove the call.
 
 ## Run it on every change
 
-For GitHub Actions, save this as `.github/workflows/url-check.yml`:
+For GitHub Actions, save this as `.github/workflows/url-check.yml`. You do not need to copy `url_check.py` for this. Keep `.network-allow` in the top folder of your project.
 
 ```yaml
 name: url check
@@ -43,8 +43,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 url_check.py
+      - uses: HardboundStudio/undeclared-url-check@v1
 ```
+
+To check one folder, or to keep the list somewhere else, add:
+
+```yaml
+        with:
+          folder: src
+          allow: config/network-allow
+```
+
+If you changed the lists at the top of `url_check.py`, keep your copy in the project and write `- run: python3 url_check.py` in place of the last line.
 
 Anywhere else, run the same command. Code 0 means every address is declared, 1 means one is not, and 2 means something could not be checked, such as a missing list or a file over 10 MB.
 

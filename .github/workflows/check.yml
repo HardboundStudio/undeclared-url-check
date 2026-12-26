@@ -4,8 +4,19 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 url_check.py
-      - run: python3 -m unittest discover tests
+      - uses: ./
+      - shell: bash
+        run: |
+          mkdir bad
+          printf 'fetch("https://stats.acme.io")\n' > bad/app.js
+          touch bad/.network-allow
+          python3 url_check.py bad && exit 1 || test $? -eq 1
+          rm -r bad
+      - shell: bash
+        run: python3 -m unittest discover tests

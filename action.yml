@@ -1,0 +1,29 @@
+name: Undeclared URL check
+description: Fail the build when the code holds a web address that is not in your list. For apps that say they are private or work offline.
+author: Hardbound Studio
+branding:
+  icon: shield
+  color: blue
+inputs:
+  folder:
+    description: The folder to check
+    default: .
+  allow:
+    description: The list of declared hosts. Without it, .network-allow in the folder
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CHECK: ${{ github.action_path }}/url_check.py
+        FOLDER: ${{ inputs.folder }}
+        ALLOW: ${{ inputs.allow }}
+      run: |
+        py=python3
+        command -v "$py" >/dev/null || py=python
+        if [ -n "$ALLOW" ]; then
+          "$py" "$CHECK" "$FOLDER" --allow "$ALLOW"
+        else
+          "$py" "$CHECK" "$FOLDER"
+        fi
